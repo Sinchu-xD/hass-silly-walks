@@ -1,0 +1,43 @@
+# ADR-0004: A place is a box, and a path out of it is the door
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+## Context
+
+A radar loses people who lie or sit still, and people in its blind angle: in
+bed, in a shower next to the sensor, at a desk close to the wall. A timeout
+turns that into "empty".
+
+"Wasp in a box" solves this for rooms with a door contact: whoever was seen
+inside is inside until the door opens. A bed or a desk has no door.
+
+Replaying ten days of recordings from one home showed:
+
+- Releasing a place as soon as anybody is seen elsewhere works until a second
+  person walks by.
+- Releasing it only when a path leads out of it is right in principle, but
+  one missed exit kept a shower occupied for twelve hours.
+
+## Decision
+
+- A place becomes **occupied** when someone stays in it for a short time.
+- It becomes **free** for one of these reasons, and the reason is published:
+  1. a path that was inside, or started at its edge, is away and nobody is
+     seen inside,
+  2. everybody who is at home is seen elsewhere,
+  3. **emergency exit**: nobody seen and no witness for a time set per place.
+- A **witness** is any entity that says "someone is still there" (steam, a PC
+  in use, a seat sensor). It extends occupancy. It never starts it.
+- A real door contact can be the door of a place or of the whole floor.
+  Closed door and someone inside means occupied.
+- If a sensor that covers a place is offline, the place is **unknown**, never
+  empty. This also holds after a restart until the sensor answers.
+- The engine counts people. It does not identify them. A place may carry a
+  person's name (a side of the bed) because the user says so.
+
+## Consequences
+
+- Still people stay counted without long timeouts.
+- Every place needs an emergency exit time. There is no "forever".
+- Automations can tell "seen" from "held", because the reason is published.

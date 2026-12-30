@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Stockwerk hinzufügen",
+        "description": "Ein Eintrag umfasst ein Stockwerk oder einen offenen Raum, dessen Sensoren dieselben Personen sehen können.",
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "Zum Beispiel: Obergeschoss"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "Ein Stockwerk mit diesem Namen gibt es schon."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a floor",
+        "description": "One entry covers one floor or open space whose sensors can see the same people.",
+        "data": {
+          "name": "Name"
+        },
+        "data_description": {
+          "name": "For example: Top floor"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "A floor with this name already exists."
+    }
+  }
+}

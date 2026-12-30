@@ -1,0 +1,25 @@
+# ADR-0005: One config entry per floor, sensors and places as subentries
+
+- **Status:** Accepted
+- **Date:** 2026-12-30
+
+## Context
+
+The same code must work for four sensors in an open floor and for a single
+sensor above a kitchen table. The room must be configuration, not code.
+
+## Decision
+
+- One config entry is one floor: a space whose sensors can see the same
+  people. Floors do not share people in version 1.
+- Sensors, places and exits are config subentries of the floor.
+- All coordinates are metres in one right-handed plan per floor. A sensor has
+  a position, a viewing direction and a correction measured by standing on
+  known spots.
+- Nothing is learned silently. The integration may suggest a correction or a
+  place, the user confirms it.
+
+## Consequences
+
+- One sensor is enough for places and exits, fusion simply has nothing to do.
+- Somebody walking from one floor to another is two separate events.
