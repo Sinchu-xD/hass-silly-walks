@@ -14,6 +14,13 @@ release notes.
 - **Rooms:** a floor can have rooms, each a name and one or more boxes, added
   and changed like a place. They are for the map card only and create no
   entity; requires restart.
+- **Heat map, off until you switch it on:** under the floor's *Reconfigure*.
+  It keeps, per spot of 10 cm, how long somebody stayed, how often somebody
+  walked through and which sensors saw somebody: sums only, no times, no
+  paths, no names, stored on this device for the map card. The button *Delete
+  heat map* empties it; switching the option off or removing the floor
+  deletes it. Diagnostics tell only whether it is on and how many cells it
+  has; requires restart.
 - **The Silly Walks card shows a floor live:** its rooms, places and sensors,
   and a dot for every person the sensors see, moving once per second. An
   occupied place turns green; one held with nobody seen in it gets a dashed
