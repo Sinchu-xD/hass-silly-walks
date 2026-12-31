@@ -7,7 +7,7 @@ plan, so its coordinates are the plan's, and a desk a little in front of it.
 from __future__ import annotations
 
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 from unittest.mock import Mock
 
@@ -51,6 +51,10 @@ AT_DESK = (1.37, 2.61)
 AWAY = (1.37, 4.13)
 DOOR = "binary_sensor.front_door"
 WITNESS = "binary_sensor.pc_in_use"
+
+
+def whole_second() -> datetime:
+    return dt_util.utcnow().replace(microsecond=0)
 
 
 def _study(
@@ -361,9 +365,7 @@ async def test_unload_stops_everything(
     listener.assert_not_called()
 
 
-async def test_reload_replaces_every_source(
-    hass: HomeAssistant, mock_upstream
-) -> None:
+async def test_reload_replaces_every_source(hass: HomeAssistant, mock_upstream) -> None:
     entry = _study(hass, _desk())
     await _setup(hass, entry)
     assert await hass.config_entries.async_reload(entry.entry_id)
@@ -377,6 +379,8 @@ async def test_diagnostics_have_states_and_no_positions(
     freezer: FrozenDateTimeFactory,
     mock_upstream,
 ) -> None:
+    # Whole seconds: a random fraction could spell a coordinate.
+    freezer.move_to(whole_second())
     entry = _study(hass, _desk())
     await _setup(hass, entry)
     await _run(hass, freezer, 8, mock_upstream, AT_DESK)
