@@ -71,6 +71,55 @@ after its emergency exit time, if shorter), with the reason emergency exit.
 Its sensors must be online, so an offline sensor still never makes it empty.
 Decided by: maintainer, in issue #37.
 
+## Amendment 2026-12-31 (ADR-0008)
+
+When a sensor fails, the others go on. A place is unknown because of offline
+sensors only when **none** of the sensors that cover it is available and nothing
+else holds it (a witness). The same holds for the floor and its sensors. This
+replaces "if a sensor that covers a place is offline, the place is unknown", and
+in the amendment for issue #37 the condition that all sensors of a new place are
+online: those that are left are enough.
+
+The reason: with places covered by every sensor of their room (ADR-0008), one
+sensor that fails would make a whole room and its places unknown.
+
+A sensor **covers** a place only when it saw someone there in at least 5 % of
+the seconds in which any sensor did. Otherwise the last sensor that sees a desk
+could fail, and the place would be judged by one that only looks into the room.
+Replaying outages of an hour with someone there, two places were reported empty
+for 25 % and 12 % of that time; with this rule never, but unknown. Until people
+were seen there for 600 s, every sensor that sees the place's room covers it.
+
+For this the engine keeps sums per place and sensor: seconds, no time and no
+position. Old values fade with use. The sums stand still while a sensor of the
+place is missing, or the failed one would be forgotten, and start again when the
+box, a sensor or the room changes. This is observed and not confirmed by the
+user. It is not learning in the sense of ADR-0005, because it changes no
+setting: it only decides when the place is unknown.
+
+The price is accepted: a place can be reported empty although someone is there
+whom only the failed sensor would have seen at that moment.
+
+An outage itself still empties nothing:
+
+- With no covering sensor available, counting stops. The quiet times start again when the
+  first sensor is back.
+- While a sensor that covers the place is missing, a path that only started at
+  the edge of the box is no path out. Somebody passing by would otherwise free a
+  bed whose sleeper only the missing sensor sees. A path of someone who was seen
+  inside still counts.
+- The floor stays unknown while a place is unknown that was not empty when its
+  last sensor failed, or whose state was lost.
+
+A sensor that has not connected yet after a start is not offline but *waiting*.
+While one of its sensors is waiting, nothing is published as empty. This wait is
+limited: after 90 s, which is time for three attempts to connect, the sensor
+counts as offline and the others go on without it. A place restored as occupied
+stays occupied for those 90 s, not 60 s. A connection that was there and is lost
+still counts as offline after 60 s.
+
+Decided by: owner.
+
 ## Not built (2026-12-31)
 
 The door contact of a single place is not built; only the floor has one.
