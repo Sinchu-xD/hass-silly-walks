@@ -1,6 +1,7 @@
 """Config flow for Silly Walks: one entry per floor (ADR-0005).
 
-Sensors and places are subentries of the floor. Exits follow in a later issue.
+Sensors and places are subentries of the floor. Exits (ADR-0005) are not
+built.
 """
 
 from __future__ import annotations
@@ -85,6 +86,11 @@ from .sources.shelly import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# hassfest rejects URLs inside translation strings; they come in as placeholders.
+_SETUP_URL = (
+    "https://github.com/chriguschneider/hass-silly-walks/blob/master/docs/setup.md"
+)
 
 _METRES = NumberSelector(
     NumberSelectorConfig(
@@ -357,6 +363,7 @@ class SensorSubentryFlow(ConfigSubentryFlow):
             step_id="details",
             data_schema=self.add_suggested_values_to_schema(schema, suggested),
             errors=errors,
+            description_placeholders={"setup_url": _SETUP_URL},
         )
 
 
