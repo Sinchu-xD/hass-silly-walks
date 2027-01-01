@@ -11,9 +11,13 @@ release notes.
 
 ### Added
 
-- **Rooms:** a floor can have rooms, each a name and one or more boxes, added
-  and changed like a place. They are for the map card only and create no
-  entity; requires restart.
+- **Rooms:** a floor has rooms, each a name and one or more boxes, added and
+  changed like a place. A sensor sees the rooms you choose in *Rooms it sees*:
+  a sighting counts only in such a room or up to 0.5 m beside it. A room is
+  occupied or empty with *Occupied* and *People*, and it hangs between the
+  floor and its sensors and places in the device list. The floor's door
+  contact never holds a room. A sensor without rooms sees everything, as
+  before; requires restart.
 - **Heat map, off until you switch it on:** under the floor's *Reconfigure*.
   It keeps, per spot of 10 cm, how long somebody stayed, how often somebody
   walked through and which sensors saw somebody: sums only, no times, no
@@ -24,8 +28,8 @@ release notes.
 - **The Silly Walks card shows a floor live:** its rooms, places and sensors,
   and a dot for every person the sensors see, moving once per second. An
   occupied place turns green; one held with nobody seen in it gets a dashed
-  circle; one that is unknown because a sensor is offline is hatched grey
-  with a "?", and so is an unknown floor. A sensor is a dot with a light fan
+  circle; one that is unknown, because none of its sensors is available, is
+  hatched grey with a "?", and so is an unknown floor. A sensor is a dot with a light fan
   in the direction it looks. The card and its settings speak English and
   German, following your language. Add it on a dashboard and choose the
   floor; requires restart.
@@ -37,9 +41,24 @@ release notes.
   on a sensor shows
   only its part. Both need the floor's heat map switched on; frontend only
   (browser reload).
+- **Rooms on the card:** an occupied room turns light green, and the card
+  option *Room* shows one room instead of the whole floor. Below the coverage
+  a list says how much of each room was seen so far, and by which sensor;
+  requires restart.
 
 ### Changed
 
+- **A place has no sensors of its own any more.** It lies in a room, and the
+  sensors that see that room cover it. **What you need to do:** nothing at
+  once; without rooms everything works as before. To add a new place, draw its
+  room first. Then choose in each sensor the rooms it sees; most ignore boxes
+  can go afterwards. Names, ids and history stay; requires restart.
+- **When a sensor fails, the others go on.** A place or the floor is *unknown*
+  only when none of its sensors is available. A sensor that hardly ever saw
+  someone in a place does not count for it. **What you need to do:** if an
+  automation must not act while a sensor is missing, add the condition
+  `sensors_missing` = 0. After a start, places wait up to
+  90 s for a sensor that does not connect; requires restart.
 - **New icon:** a man in a bowler hat on a silly walk, seen by a sensor;
   requires restart.
 
