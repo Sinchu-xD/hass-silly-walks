@@ -8,7 +8,7 @@ from enum import StrEnum
 from typing import Any
 
 from .geometry import ROOM_MARGIN_M, Box, Point
-from .places import PlaceState
+from .places import PlaceState, Reason as PlaceReason
 from .seen import HOLD_S, Seen, is_time
 from .tracks import CONTINUE_S, Track
 
@@ -93,6 +93,7 @@ class _Room:
         self.seen = Seen()
         # The room's own decision, before "unknown" is laid over it.
         self.active = False
+        self.left_by_path = False
         self.empty_reason = RoomReason.TIMEOUT
         self.occupied: bool | None = None
         self.since: float | None = None
@@ -198,6 +199,7 @@ class Rooms:
             if last is not None and last > now - PATH_OUT_S:
                 continue
             room.seen.forget()
+            room.left_by_path = True
             ended.add(room_id)
 
         return {
@@ -260,6 +262,7 @@ class Rooms:
         quiet = room.seen.quiet(now)
         recent = room.active and quiet is not None and quiet < cfg.hold_s
         if room.seen.seen:
+            room.left_by_path = False
             reason = RoomReason.SEEN
         elif any(p.occupied for p in places):
             reason = RoomReason.PLACE
@@ -270,7 +273,15 @@ class Rooms:
             return room.state(now, None, None, RoomReason.UNKNOWN)
         else:
             if room.active:
-                room.empty_reason = RoomReason.PATH_OUT if ended else RoomReason.TIMEOUT
+                place_path_out = room.left_by_path and any(
+                    p.reason is PlaceReason.PATH_OUT for p in places
+                )
+                room.empty_reason = (
+                    RoomReason.PATH_OUT
+                    if ended or place_path_out
+                    else RoomReason.TIMEOUT
+                )
+                room.left_by_path = False
             reason = room.empty_reason
         room.active = reason not in _EMPTY_REASONS
 
